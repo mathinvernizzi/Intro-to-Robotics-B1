@@ -1,0 +1,25 @@
+__pycache__/
+*.pyc
+~$*.docx
+~$*.pptx
+*.mp4
+*.mov
+.vscode/
+model/usd/
+results/urdf_api/
+results/introspect_urdf.txt
+results/sim_console.txt
+sim/introspect_urdf.py
+cad/sw/*.STL
+cad/sw/build_links.swp
+cad/__pycache__/
+# SolidWorks lock files and the failed assembly attempt (2026-12-06)
+~$*
+cad/sw/uscut6_assembly.*
+cad/sw/assembly_log.txt
+cad/sw/build_assembly.swp
+# superseded / debug
+model/uscut6_v0.urdf
+results/sim_console.txt
+# course material from class (not ours to publish)
+class_scripts/

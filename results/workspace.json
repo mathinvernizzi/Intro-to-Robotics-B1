@@ -1,0 +1,75 @@
+{
+  "samples": 15000,
+  "coverage": 0.9526627218934911,
+  "grid": [
+    13,
+    13
+  ],
+  "design_study": {
+    "a2": {
+      "0.35": 0.9526627218934911,
+      "0.37": 0.9763313609467456,
+      "0.38": 0.9881656804733728,
+      "0.40": 1.0
+    },
+    "area_shift_x": {
+      "+0.00": 0.9526627218934911,
+      "-0.02": 0.9763313609467456,
+      "-0.04": 0.9940828402366864
+    }
+  },
+  "cause": "far corner: the 30 deg tilt moves the wrist centre 0.147 m sideways, so it is 0.667-0.687 m from the shoulder, beyond a2 + d4 = 0.650 m",
+  "reach_max_m": 0.9444982532938839,
+  "dls": [
+    {
+      "target": [
+        0.45,
+        -0.1
+      ],
+      "iters": 19,
+      "pos_err": 3.894649076083507e-11,
+      "rot_err": 2.1073424255447017e-08,
+      "max_joint_diff_to_analytic_deg": 1.1033760842660212e-08
+    },
+    {
+      "target": [
+        0.45,
+        0.1
+      ],
+      "iters": 22,
+      "pos_err": 3.3898155204599475e-11,
+      "rot_err": 0.0,
+      "max_joint_diff_to_analytic_deg": 1.1505074518687564e-08
+    },
+    {
+      "target": [
+        0.3,
+        0.0
+      ],
+      "iters": 19,
+      "pos_err": 3.046336342899762e-11,
+      "rot_err": 0.0,
+      "max_joint_diff_to_analytic_deg": 6.1760551498954415e-09
+    },
+    {
+      "target": [
+        0.6,
+        0.0
+      ],
+      "iters": 39,
+      "pos_err": 7.562883376006751e-11,
+      "rot_err": 0.0,
+      "max_joint_diff_to_analytic_deg": 7.194703483835551e-08
+    },
+    {
+      "target": [
+        0.45,
+        0.0
+      ],
+      "iters": 20,
+      "pos_err": 6.835588352526325e-11,
+      "rot_err": 0.0,
+      "max_joint_diff_to_analytic_deg": 2.06295356638465e-08
+    }
+  ]
+}

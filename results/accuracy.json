@@ -1,0 +1,45 @@
+{
+  "servo_err_cut_max_mm": {
+    "PD only": 0.6964516464940512,
+    "PD + gravity compensation": 0.002772678661030898,
+    "computed torque": 0.0,
+    "PD only, 20 N cut": 0.8748268963939985,
+    "PD + gravity comp., 20 N cut": 0.5114471176557585,
+    "PD + gravity comp. + integral, 20 N cut": 0.002772678661030898
+  },
+  "validation_vs_isaac": {
+    "sim_tip_err_cut_mean_mm": 0.6589703318243603,
+    "model_tip_err_cut_mean_mm": 0.6520319473315391,
+    "q2_err_rms_diff_mrad": 0.017034717731205812
+  },
+  "reducer_deflection_mm": 0.40108498938253045,
+  "link_deflection_mm": {
+    "upper arm 70x4 Al": 0.009139444868437218,
+    "forearm 56x3 Al": 0.014826048468857038,
+    "knife grip PETG": 0.0624568801713503
+  },
+  "budget": {
+    "PD only, 20 N cut": {
+      "servo_mm": 0.8748268963939985,
+      "reducers_mm": 0.40108498938253045,
+      "links_mm": 0.08642237350864455,
+      "total_mm": 1.3623342592851737,
+      "pass_": false
+    },
+    "PD + gravity comp., 20 N cut": {
+      "servo_mm": 0.5114471176557585,
+      "reducers_mm": 0.40108498938253045,
+      "links_mm": 0.08642237350864455,
+      "total_mm": 0.9989544805469335,
+      "pass_": false
+    },
+    "PD + gravity comp. + integral, 20 N cut": {
+      "servo_mm": 0.002772678661030898,
+      "reducers_mm": 0.40108498938253045,
+      "links_mm": 0.08642237350864455,
+      "total_mm": 0.49028004155220595,
+      "pass_": true
+    }
+  },
+  "limit_mm": 0.5
+}

@@ -1,0 +1,92 @@
+[
+  {
+    "id": "R1",
+    "requirement": "Workspace: whole 300x300 mm cut area reachable with the 30 deg knife tilt",
+    "measured": "95.3 % covered",
+    "threshold": "100 %",
+    "metric": 0.9526627218934911,
+    "status": "REVISE",
+    "lesson": "L5, L10",
+    "script": "workspace.py"
+  },
+  {
+    "id": "R2",
+    "requirement": "No singularity along the task (|c3|, |s5| >= sin 15 deg; wrist >= 5 cm off J1)",
+    "measured": "min factor ratio 1.93",
+    "threshold": ">= 1",
+    "metric": 1.931851656582031,
+    "status": "PASS",
+    "lesson": "L6",
+    "script": "manipulability.py"
+  },
+  {
+    "id": "R3",
+    "requirement": "Static: 1 kg payload + 20 N anywhere, x1.5 <= allowable",
+    "measured": "min margin x1.08 (J3)",
+    "threshold": ">= 1",
+    "metric": 1.08,
+    "status": "PASS",
+    "lesson": "L7, L10",
+    "script": "actuators.py"
+  },
+  {
+    "id": "R4",
+    "requirement": "Dynamic: peak torque on the cut path <= allowable",
+    "measured": "max peak/allowable 0.25",
+    "threshold": "<= 1",
+    "metric": 4.059040590405904,
+    "status": "PASS",
+    "lesson": "L7, L10",
+    "script": "actuators.py"
+  },
+  {
+    "id": "R5",
+    "requirement": "Cut speed 20 mm/s within 5 %",
+    "measured": "max deviation 0.00 %",
+    "threshold": "<= 5 %",
+    "metric": 1344.8686525550986,
+    "status": "PASS",
+    "lesson": "L8",
+    "script": "trajectory.py"
+  },
+  {
+    "id": "R6",
+    "requirement": "Joint speeds <= 3 rad/s",
+    "measured": "max 0.64 rad/s",
+    "threshold": "<= 3",
+    "metric": 4.702194357366771,
+    "status": "PASS",
+    "lesson": "L8",
+    "script": "manipulability.py"
+  },
+  {
+    "id": "R7",
+    "requirement": "Joint limits never closer than 5 deg",
+    "measured": "min margin 30.5 deg",
+    "threshold": ">= 5 deg",
+    "metric": 6.1,
+    "status": "PASS",
+    "lesson": "L4, L5",
+    "script": "manipulability.py"
+  },
+  {
+    "id": "R8",
+    "requirement": "Tip accuracy during the cut <= 0.5 mm (with gravity comp. + integral)",
+    "measured": "0.490 mm (PD only: 1.36 mm)",
+    "threshold": "<= 0.5 mm",
+    "metric": 1.0198253194582856,
+    "status": "PASS",
+    "lesson": "L7, L9",
+    "script": "gravity_comp.py"
+  },
+  {
+    "id": "R9",
+    "requirement": "Model validity: Isaac Sim torques = hand-derived Newton-Euler",
+    "measured": "RMS difference 0.08 %",
+    "threshold": "<= 1 %",
+    "metric": 13.13380963341933,
+    "status": "PASS",
+    "lesson": "L7",
+    "script": "compare_torques.py"
+  }
+]
