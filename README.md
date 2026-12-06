@@ -3,8 +3,6 @@
 Final project for **Introduction to Robotics (ME4609301 + tutorial ME4607301)**, NTUST,
 Prof. Shuhao Liang (梁書豪).
 
-**Team:** _<name — student ID>_, _<name — student ID>_
-
 US-Cut 6 is a 6-DOF articulated arm with a spherical wrist. It holds an ultrasonic knife
 tilted 30° and makes straight 200 mm cuts at 20 mm/s anywhere in a 300 × 300 mm cut area. We
 designed it from scratch with the course methods: Craig's *Introduction to Robotics* and the
