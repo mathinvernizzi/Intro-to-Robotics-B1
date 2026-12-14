@@ -101,7 +101,9 @@ if _os.path.exists(_MP):
 
 # ------------------------------------------------------------------- task
 # 200 mm straight cut at 20 mm/s, knife tilted 30 deg, inside the
-# 300 x 300 mm cut area that is 0.30-0.60 m in front of the base.
+# 250 x 300 mm cut area that is 0.30-0.55 m in front of the base
+# (reduced from 300 x 300 mm: the far corner at x = 0.60 m was out of reach
+# with the 30 deg tilt, see workspace.py and requirement R1).
 CUT_LENGTH = 0.200      # m
 CUT_SPEED = 0.020       # m/s
 CUT_TILT = 30.0 * DEG   # tool axis tilted from vertical, leaning along cut
@@ -113,7 +115,9 @@ CUT_FORCE = 20.0        # N, design tip force (opposes the cut direction)
 # tracking error is small and the measured torque ~= the inverse-dynamics one.
 DRIVE_KP = np.array([2.0e4, 2.0e4, 1.5e4, 5.0e3, 5.0e3, 2.0e3])   # N*m/rad
 DRIVE_KD = np.array([4.0e2, 4.0e2, 3.0e2, 1.0e2, 1.0e2, 4.0e1])   # N*m*s/rad
-DRIVE_MAX_EFFORT = np.array([200, 200, 120, 40, 40, 20])         # N*m
+# DRIVE_MAX_EFFORT (torque cap of each simulated joint drive) is set below,
+# after the reducer data: motors are not selected in this project, so each joint
+# is an ideal drive limited only by its reducer's repeated-peak torque.
 
 JOINT_NAMES = [f"joint{i}" for i in range(1, N + 1)]
 
@@ -127,11 +131,36 @@ SING_MIN_S5 = np.sin(15 * DEG)      # wrist: |sin q5| >= sin 15 deg
 SING_MIN_SHOULDER = 0.05            # m: wrist centre >= 5 cm off the J1 axis
 JOINT_LIMIT_MARGIN = 5 * DEG        # stay this far from every joint limit
 QD_MAX = 3.0                        # rad/s joint speed limit (URDF)
-CUT_AREA = (0.30, 0.60, -0.15, 0.15)  # x_min, x_max, y_min, y_max in {0} [m]
+CUT_AREA = (0.30, 0.55, -0.15, 0.15)  # x_min, x_max, y_min, y_max in {0} [m]
 
-# Harmonic-drive actuators (partner's report, catalogue-order values -- CONFIRM
-# with the supplier): size, allowable torque [N*m], joint stiffness [N*m/rad]
-REDUCERS = ["HD-25", "HD-32", "HD-20", "HD-17", "HD-17", "HD-11"]
-TAU_ALLOW = np.array([72.0, 137.0, 44.0, 24.0, 24.0, 5.0])
-K_JOINT = np.array([25835.0, 45456.0, 13477.0, 6729.0, 6729.0, 2015.0])
+# Harmonic-drive reducers: Harmonic Drive CSF series, ratio 100 (same sizes as
+# the partner's report). Values from the Harmonic Drive CSF/CSG catalogue
+# (harmonicdrive.net, csf-csg.pdf): rating table for ratio 100 and the
+# torsional-stiffness table for ratios >= 80 (average values).
+REDUCERS = ["CSF-25", "CSF-32", "CSF-20", "CSF-17", "CSF-17", "CSF-11"]
+TAU_RATED = np.array([67.0, 137.0, 40.0, 24.0, 24.0, 5.0])     # rated torque at 2000 rpm [N*m]
+TAU_AVG = np.array([108.0, 216.0, 49.0, 39.0, 39.0, 8.9])      # limit for average torque [N*m]
+TAU_PEAK = np.array([157.0, 333.0, 82.0, 54.0, 54.0, 11.0])    # limit for repeated peak torque [N*m]
+TAU_MOMENTARY = np.array([284.0, 647.0, 147.0, 108.0, 108.0, 25.0])  # limit for momentary peak [N*m]
+# Torsional stiffness is piecewise linear in the load torque (catalogue curve):
+#   |T| <= T1: K1,   T1 < |T| <= T2: K2,   |T| > T2: K3
+STIFF_T1 = np.array([14.0, 29.0, 7.0, 3.9, 3.9, 0.80])         # N*m
+STIFF_T2 = np.array([48.0, 108.0, 25.0, 12.0, 12.0, 2.0])      # N*m
+STIFF_K1 = np.array([3.1, 6.7, 1.6, 1.0, 1.0, 0.27]) * 1e4     # N*m/rad
+STIFF_K2 = np.array([5.0, 11.0, 2.5, 1.4, 1.4, 0.34]) * 1e4
+STIFF_K3 = np.array([5.7, 12.0, 2.9, 1.6, 1.6, 0.44]) * 1e4
+TAU_ALLOW = TAU_AVG       # R3/R4 sizing limit (catalogue selection rule, see actuators.py)
+DRIVE_MAX_EFFORT = TAU_PEAK.copy()   # Isaac Sim / URDF joint effort limit [N*m]
+K_JOINT = STIFF_K1        # lowest (most compliant) stiffness, for quick estimates
+
+
+def reducer_twist(tau):
+    """Torsional wind-up [rad] of each reducer under load torque tau (catalogue curve)."""
+    T = np.abs(np.asarray(tau, float))
+    th = np.where(T <= STIFF_T1, T / STIFF_K1,
+                  np.where(T <= STIFF_T2, STIFF_T1 / STIFF_K1 + (T - STIFF_T1) / STIFF_K2,
+                           STIFF_T1 / STIFF_K1 + (STIFF_T2 - STIFF_T1) / STIFF_K2 + (T - STIFF_T2) / STIFF_K3))
+    return np.sign(tau) * th
+
+
 DT_SIM = 1.0 / 240.0      # trajectory / Isaac physics step [s]

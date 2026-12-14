@@ -12,7 +12,14 @@
     "model_tip_err_cut_mean_mm": 0.6520319473315391,
     "q2_err_rms_diff_mrad": 0.017034717731205812
   },
-  "reducer_deflection_mm": 0.40108498938253045,
+  "validation_gc_vs_isaac": {
+    "sim_tip_err_cut_mean_mm": 0.0018438669632114594,
+    "sim_tip_err_cut_max_mm": 0.004895417143432085,
+    "model_tip_err_cut_max_mm": 0.002772678661030898
+  },
+  "reducer_deflection_mm": 0.2882356009466042,
+  "gravity_windup_offset_mm": 0.3182427452090955,
+  "gravity_windup_variation_mm": 0.04047322471856861,
   "link_deflection_mm": {
     "upper arm 70x4 Al": 0.009139444868437218,
     "forearm 56x3 Al": 0.014826048468857038,
@@ -21,23 +28,26 @@
   "budget": {
     "PD only, 20 N cut": {
       "servo_mm": 0.8748268963939985,
-      "reducers_mm": 0.40108498938253045,
+      "reducers_mm": 0.2882356009466042,
+      "gravity_windup_mm": 0.04047322471856861,
       "links_mm": 0.08642237350864455,
-      "total_mm": 1.3623342592851737,
+      "total_mm": 1.289958095567816,
       "pass_": false
     },
     "PD + gravity comp., 20 N cut": {
       "servo_mm": 0.5114471176557585,
-      "reducers_mm": 0.40108498938253045,
+      "reducers_mm": 0.2882356009466042,
+      "gravity_windup_mm": 0.04047322471856861,
       "links_mm": 0.08642237350864455,
-      "total_mm": 0.9989544805469335,
+      "total_mm": 0.9265783168295758,
       "pass_": false
     },
     "PD + gravity comp. + integral, 20 N cut": {
       "servo_mm": 0.002772678661030898,
-      "reducers_mm": 0.40108498938253045,
+      "reducers_mm": 0.2882356009466042,
+      "gravity_windup_mm": 0.04047322471856861,
       "links_mm": 0.08642237350864455,
-      "total_mm": 0.49028004155220595,
+      "total_mm": 0.4179038778348483,
       "pass_": true
     }
   },

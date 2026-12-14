@@ -4,13 +4,16 @@ Lesson 10 (+ Lesson 7): actuator torque check (requirements R3, R4).
 R3  static worst case over the whole joint space (sampled inside the limits):
     hold the arm + 1 kg payload at the tip + 20 N in the worst direction,
         |tau_i| <= |G_i(q) + J_v,i^T (m_p g z)| + 20 N * ||J_v,i|| + m_p g r_off
-    (r_off = 50 mm: payload centre of mass off the tool axis, so J6 is loaded too)
-    and require  allowable torque >= 1.5 x worst case   (partner's sizing rule).
-R4  dynamic: the peak torque along the cut trajectory (with the 20 N cut force)
-    stays below the allowable torque.
+    (r_off = 50 mm: payload centre of mass off the tool axis, so J6 is loaded too).
+    The arm may hold this load for a long time, so 1.5 x worst case must stay
+    below the catalogue "limit for average torque" (the stricter of the two limits).
+R4  along the cut trajectory (with the 20 N cut force), Harmonic Drive's selection
+    procedure: peak torque <= "limit for repeated peak torque", and the average
+    load torque  T_av = ( sum |n| t |T|^3 / sum |n| t )^(1/3)  <= "limit for
+    average torque" (n = input speed, here proportional to |qd|).
 
-Allowable torques and reducer sizes are the partner's catalogue-order values
-(params.REDUCERS / TAU_ALLOW) and must be confirmed with a supplier.
+Reducers: Harmonic Drive CSF series, ratio 100, values in params.py from the
+manufacturer's catalogue.
 Outputs: results/actuators.png, results/actuators.json
 Run after trajectory.py:  python actuators.py
 """
@@ -22,7 +25,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from params import (N, Q_MIN, Q_MAX, G, PAYLOAD, CUT_FORCE, SAFETY_FACTOR, TAU_ALLOW, REDUCERS)
+from params import (N, Q_MIN, Q_MAX, G, PAYLOAD, CUT_FORCE, SAFETY_FACTOR, REDUCERS,
+                    TAU_RATED, TAU_AVG, TAU_PEAK)
 from jacobian import jacobian
 from dynamics import gravity
 
@@ -51,38 +55,52 @@ def static_worst(n=6000):
 def main():
     d = np.genfromtxt(os.path.join(OUT, "trajectory.csv"), delimiter=",", names=True)
     TAUC = np.column_stack([d[f"tau_cut{i}"] for i in range(1, 7)])
+    QD = np.column_stack([d[f"qd{i}"] for i in range(1, 7)])
     peak_path = np.abs(TAUC).max(axis=0)
     rms_path = np.sqrt((TAUC ** 2).mean(axis=0))
+    wgt = np.abs(QD)                                       # input speed ~ |qd| (constant ratio)
+    t_av = np.cbrt((wgt * np.abs(TAUC) ** 3).sum(axis=0) / np.maximum(wgt.sum(axis=0), 1e-12))
     worst, _ = static_worst()
     required = SAFETY_FACTOR * worst
-    margin = TAU_ALLOW / required
-    res = dict(reducers=REDUCERS, allowable=TAU_ALLOW.tolist(), static_worst=worst.round(2).tolist(),
+    margin = TAU_AVG / required
+    margin_peak = TAU_PEAK / required
+    r4_peak = peak_path / TAU_PEAK
+    r4_avg = t_av / TAU_AVG
+    res = dict(reducers=REDUCERS, rated=TAU_RATED.tolist(), limit_average=TAU_AVG.tolist(),
+               limit_repeated_peak=TAU_PEAK.tolist(), static_worst=worst.round(2).tolist(),
                required_1p5x=required.round(2).tolist(), margin=margin.round(2).tolist(),
+               margin_vs_repeated_peak=margin_peak.round(2).tolist(),
                path_peak=peak_path.round(2).tolist(), path_rms=rms_path.round(2).tolist(),
-               r3_pass=bool(np.all(margin >= 1.0)), r4_pass=bool(np.all(peak_path <= TAU_ALLOW)),
-               note="allowable torques are catalogue-order values from the partner's report; confirm with a supplier")
+               path_average_torque=t_av.round(2).tolist(),
+               r4_peak_ratio=float(r4_peak.max()), r4_avg_ratio=float(r4_avg.max()),
+               r3_pass=bool(np.all(margin >= 1.0)), r4_pass=bool(r4_peak.max() <= 1 and r4_avg.max() <= 1),
+               source="Harmonic Drive CSF catalogue (csf-csg.pdf), ratio 100")
     with open(os.path.join(OUT, "actuators.json"), "w") as fh:
         json.dump(res, fh, indent=2)
 
-    x = np.arange(N); w = 0.27
-    fig, ax = plt.subplots(figsize=(10, 4.6))
-    ax.bar(x - w, peak_path, w, label="peak on the cut path (20 N)")
-    ax.bar(x, required, w, label=f"{SAFETY_FACTOR} x static worst case (1 kg + 20 N)")
-    ax.bar(x + w, TAU_ALLOW, w, color="0.35", label="allowable (reducer, catalogue-order)")
+    x = np.arange(N); w = 0.2
+    fig, ax = plt.subplots(figsize=(10.5, 4.8))
+    ax.bar(x - 1.5 * w, peak_path, w, label="peak on the cut path (20 N)")
+    ax.bar(x - 0.5 * w, required, w, label=f"{SAFETY_FACTOR} x static worst case (1 kg + 20 N)")
+    ax.bar(x + 0.5 * w, TAU_AVG, w, color="0.35", label="limit for average torque (catalogue)")
+    ax.bar(x + 1.5 * w, TAU_PEAK, w, color="0.7", label="limit for repeated peak torque (catalogue)")
     for i in range(N):
-        ax.text(x[i], max(required[i], TAU_ALLOW[i]) + 3, f"x{margin[i]:.2f}", ha="center", fontsize=9,
+        ax.text(x[i] - 0.5 * w, required[i] * 1.12, f"x{margin[i]:.2f}", ha="center", fontsize=9,
                 color="tab:green" if margin[i] >= 1 else "crimson", weight="bold")
-    ax.set_xticks(x); ax.set_xticklabels([f"J{i+1}\n{REDUCERS[i]}" for i in range(N)])
-    ax.set_ylabel("torque [N m]")
-    ax.set_title("Lesson 10: torque demand vs actuator capacity (margin = allowable / required)")
-    ax.legend(fontsize=8, loc="upper right"); ax.grid(alpha=.3, axis="y")
+    ax.set_yscale("log"); ax.set_ylim(0.3, 800)
+    ax.set_xticks(x); ax.set_xticklabels([f"J{i+1}\n{REDUCERS[i]}-100" for i in range(N)])
+    ax.set_ylabel("torque [N m] (log scale)")
+    ax.set_title("Lesson 10: torque demand vs Harmonic Drive CSF limits (margin = avg-torque limit / required)")
+    ax.legend(fontsize=8, loc="upper right", ncol=2); ax.grid(alpha=.3, axis="y")
     fig.tight_layout(); fig.savefig(os.path.join(OUT, "actuators.png"), dpi=150)
 
-    print("joint  reducer  path peak  static worst  1.5x req  allowable  margin")
+    print("joint  reducer  path peak  path avg  static worst  1.5x req  avg limit  peak limit  margin(avg)  margin(peak)")
     for i in range(N):
-        print(f"  J{i+1}   {REDUCERS[i]:6s} {peak_path[i]:9.2f} {worst[i]:12.2f} {required[i]:9.2f} "
-              f"{TAU_ALLOW[i]:9.1f}  {margin[i]:5.2f}")
-    print(f"R3 (static, 1.5x): {'PASS' if res['r3_pass'] else 'REVISE'}   R4 (path peak): {'PASS' if res['r4_pass'] else 'REVISE'}")
+        print(f"  J{i+1}   {REDUCERS[i]:7s} {peak_path[i]:8.2f} {t_av[i]:9.2f} {worst[i]:12.2f} {required[i]:9.2f} "
+              f"{TAU_AVG[i]:9.1f} {TAU_PEAK[i]:10.1f}  {margin[i]:10.2f} {margin_peak[i]:12.2f}")
+    print(f"R3 (static, 1.5x vs avg limit): {'PASS' if res['r3_pass'] else 'REVISE'}   "
+          f"R4 (path: peak/peak-limit {r4_peak.max():.2f}, avg/avg-limit {r4_avg.max():.2f}): "
+          f"{'PASS' if res['r4_pass'] else 'REVISE'}")
 
 
 if __name__ == "__main__":

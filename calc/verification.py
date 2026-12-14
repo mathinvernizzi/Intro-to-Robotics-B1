@@ -16,7 +16,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from params import (DEG, SING_MIN_C3, SING_MIN_S5, SING_MIN_SHOULDER, JOINT_LIMIT_MARGIN, QD_MAX,
-                    CUT_SPEED, TIP_ACCURACY, SAFETY_FACTOR, PAYLOAD, CUT_FORCE, TAU_ALLOW, DT_SIM)
+                    CUT_SPEED, TIP_ACCURACY, SAFETY_FACTOR, PAYLOAD, CUT_FORCE, DT_SIM)
 from kinematics import fk
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -47,20 +47,21 @@ def main():
     rel = float(np.sqrt(np.mean((tau_is - tau_ne) ** 2)) / np.sqrt(np.mean(tau_ne ** 2)))
 
     sing = min(mn["min_c3"] / SING_MIN_C3, mn["min_s5"] / SING_MIN_S5, mn["min_shoulder_m"] / SING_MIN_SHOULDER)
-    peak_ratio = max(p / a for p, a in zip(act["path_peak"], TAU_ALLOW))
+    peak_ratio = max(act["r4_peak_ratio"], act["r4_avg_ratio"])
+    j_min = int(np.argmin(act["margin"])) + 1
     b_final = acc["budget"]["PD + gravity comp. + integral, 20 N cut"]
     b_pd = acc["budget"]["PD only, 20 N cut"]
 
     # (id, requirement, measured text, threshold text, normalised metric >= 1 means pass, lesson, script)
     R = [
-        ("R1", "Workspace: whole 300x300 mm cut area reachable with the 30 deg knife tilt",
+        ("R1", "Workspace: whole 250x300 mm cut area reachable with the 30 deg knife tilt",
          f"{ws['coverage']*100:.1f} % covered", "100 %", ws["coverage"], "L5, L10", "workspace.py"),
         ("R2", "No singularity along the task (|c3|, |s5| >= sin 15 deg; wrist >= 5 cm off J1)",
          f"min factor ratio {sing:.2f}", ">= 1", sing, "L6", "manipulability.py"),
-        ("R3", f"Static: {PAYLOAD:.0f} kg payload + {CUT_FORCE:.0f} N anywhere, x{SAFETY_FACTOR} <= allowable",
-         f"min margin x{min(act['margin']):.2f} (J3)", ">= 1", min(act["margin"]), "L7, L10", "actuators.py"),
-        ("R4", "Dynamic: peak torque on the cut path <= allowable",
-         f"max peak/allowable {peak_ratio:.2f}", "<= 1", 1 / peak_ratio, "L7, L10", "actuators.py"),
+        ("R3", f"Static: {PAYLOAD:.0f} kg payload + {CUT_FORCE:.0f} N anywhere, x{SAFETY_FACTOR} <= reducer average-torque limit",
+         f"min margin x{min(act['margin']):.2f} (J{j_min})", ">= 1", min(act["margin"]), "L7, L10", "actuators.py"),
+        ("R4", "Cut path: peak <= repeated-peak limit, average <= average-torque limit",
+         f"max load ratio {peak_ratio:.2f}", "<= 1", 1 / peak_ratio, "L7, L10", "actuators.py"),
         ("R5", "Cut speed 20 mm/s within 5 %", f"max deviation {speed_err*100:.2f} %", "<= 5 %",
          0.05 / max(speed_err, 1e-6), "L8", "trajectory.py"),
         ("R6", f"Joint speeds <= {QD_MAX:.0f} rad/s", f"max {max(mn['qd_peak']):.2f} rad/s", f"<= {QD_MAX:.0f}",

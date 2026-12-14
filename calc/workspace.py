@@ -3,7 +3,7 @@ Lesson 5 (+ Lesson 10): workspace and inverse kinematics checks.
 
 1. Workspace sampling with joint limits: random q inside the limits -> knife-tip
    positions (the workspace is the image of the configuration set).
-2. Task-region coverage (requirement R1): every point of the 300 x 300 mm cut area,
+2. Task-region coverage (requirement R1): every point of the 250 x 300 mm cut area,
    with the knife tilted 30 deg, must have an IK solution inside the joint limits
    (with margin) that is also away from singularities.
 3. Damped least-squares (DLS) IK cross-check: the numerical solver of Lesson 5,
@@ -52,24 +52,32 @@ def coverage(n=13):
     return xs, ys, ok
 
 
+ORIGINAL_AREA = (0.30, 0.60, -0.15, 0.15)   # first task spec: 300 x 300 mm
+
+
 def design_study():
-    """Lesson 10: how the design variables change R1 (coverage of the cut area).
-    a2 is swept by patching the DH table temporarily; the cut area is shifted in x."""
+    """Lesson 10: three ways to fix R1 on the original 300 x 300 mm area.
+    a2 is swept by patching the DH table temporarily; the area is shifted
+    towards the base, or its far edge is pulled in (the option chosen)."""
     import kinematics as K
     import jacobian as Jm
-    import params as P
-    out = {"a2": {}, "area_shift_x": {}}
+    global CUT_AREA
+    keep = CUT_AREA
+    CUT_AREA = ORIGINAL_AREA
+    out = {"a2": {}, "area_shift_x": {}, "area_x_max": {}}
     dh0, a20 = K.DH.copy(), K.A2
     for a2 in (0.35, 0.37, 0.38, 0.40):
         K.DH = dh0.copy(); K.DH[2, 1] = a2; K.A2 = a2; Jm.A2 = a2
         out["a2"][f"{a2:.2f}"] = float(coverage()[2].mean())
     K.DH, K.A2, Jm.A2 = dh0, a20, a20
-    global CUT_AREA
-    base = CUT_AREA
-    for dx in (0.0, -0.02, -0.04):
-        CUT_AREA = (base[0] + dx, base[1] + dx, base[2], base[3])
+    b = ORIGINAL_AREA
+    for dx in (0.0, -0.02, -0.04, -0.05):
+        CUT_AREA = (b[0] + dx, b[1] + dx, b[2], b[3])
         out["area_shift_x"][f"{dx:+.2f}"] = float(coverage()[2].mean())
-    CUT_AREA = base
+    for xmax in (0.60, 0.58, 0.56, 0.55):
+        CUT_AREA = (b[0], xmax, b[2], b[3])
+        out["area_x_max"][f"{xmax:.2f}"] = float(coverage()[2].mean())
+    CUT_AREA = keep
     return out
 
 

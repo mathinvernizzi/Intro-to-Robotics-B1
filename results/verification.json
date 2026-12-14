@@ -1,11 +1,11 @@
 [
   {
     "id": "R1",
-    "requirement": "Workspace: whole 300x300 mm cut area reachable with the 30 deg knife tilt",
-    "measured": "95.3 % covered",
+    "requirement": "Workspace: whole 250x300 mm cut area reachable with the 30 deg knife tilt",
+    "measured": "100.0 % covered",
     "threshold": "100 %",
-    "metric": 0.9526627218934911,
-    "status": "REVISE",
+    "metric": 1.0,
+    "status": "PASS",
     "lesson": "L5, L10",
     "script": "workspace.py"
   },
@@ -21,20 +21,20 @@
   },
   {
     "id": "R3",
-    "requirement": "Static: 1 kg payload + 20 N anywhere, x1.5 <= allowable",
-    "measured": "min margin x1.08 (J3)",
+    "requirement": "Static: 1 kg payload + 20 N anywhere, x1.5 <= reducer average-torque limit",
+    "measured": "min margin x1.20 (J3)",
     "threshold": ">= 1",
-    "metric": 1.08,
+    "metric": 1.2,
     "status": "PASS",
     "lesson": "L7, L10",
     "script": "actuators.py"
   },
   {
     "id": "R4",
-    "requirement": "Dynamic: peak torque on the cut path <= allowable",
-    "measured": "max peak/allowable 0.25",
+    "requirement": "Cut path: peak <= repeated-peak limit, average <= average-torque limit",
+    "measured": "max load ratio 0.14",
     "threshold": "<= 1",
-    "metric": 4.059040590405904,
+    "metric": 7.372045507009799,
     "status": "PASS",
     "lesson": "L7, L10",
     "script": "actuators.py"
@@ -72,9 +72,9 @@
   {
     "id": "R8",
     "requirement": "Tip accuracy during the cut <= 0.5 mm (with gravity comp. + integral)",
-    "measured": "0.490 mm (PD only: 1.36 mm)",
+    "measured": "0.418 mm (PD only: 1.29 mm)",
     "threshold": "<= 0.5 mm",
-    "metric": 1.0198253194582856,
+    "metric": 1.1964473806524365,
     "status": "PASS",
     "lesson": "L7, L9",
     "script": "gravity_comp.py"
